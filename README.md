@@ -1,0 +1,88 @@
+# SEO Crawler
+
+Web app interna per scansionare un sito come Screaming Frog e scaricare un report Excel con una riga per URL e i fogli dei problemi SEO.
+
+## Funzioni
+
+- Scoperta delle URL da link interni, `sitemap.xml` (anche sitemap index e `.gz`) e dalle sitemap dichiarate in `robots.txt`.
+- Rispetto di `robots.txt` (disattivabile), limite di pagine e di profondità, richieste parallele e limite di richieste al secondo.
+- User agent configurabile e rendering JavaScript opzionale con Chromium headless (Playwright).
+- Avanzamento in tempo reale e pulsante **Ferma**: le pagine già scansionate vengono comunque analizzate ed esportate.
+- Clienti con lo storico delle scansioni e il confronto tra due scansioni (a video e in Excel).
+- Login con utenti e amministratori.
+
+### Dati per ogni URL (foglio «Tutte le URL»)
+
+URL, status code e stato, tipo di contenuto, indicizzabilità con il motivo, redirect (destinazione, destinazione finale, status finale, salti), tempo di risposta, peso, title (testo, lunghezza, quanti), meta description e lunghezza, meta robots, X-Robots-Tag, canonical (anche dall'header `Link`), hreflang, `html lang`, H1 (primo, secondo, quanti), H2 (primo, quanti), numero di parole, link interni ed esterni in uscita, inlink ricevuti, profondità di click, immagini (totali, senza alt, con alt vuoto), Open Graph (title, description, image, type), dati strutturati (tipi e formati JSON-LD, Microdata, RDFa), presenza in sitemap, orfana, bloccata da robots.txt, renderizzata con JS e come è stata scoperta.
+
+### Fogli del file Excel
+
+- **Riepilogo**: impostazioni, panoramica e conteggio di ogni problema, con link ai fogli.
+- **Tutte le URL**: intestazioni bloccate e filtri attivi.
+- **Fogli dei problemi**: title mancanti, duplicati e troppo lunghi; description mancanti, duplicate e troppo lunghe; H1 mancanti e multipli; errori 4xx e 5xx (con esempi di pagine che le linkano); catene e loop di redirect; pagine non indicizzabili; pagine orfane; non indicizzabili in sitemap; immagini senza alt.
+
+Regole usate:
+- I controlli su title, description e H1 riguardano le pagine HTML con status 200. I duplicati si contano solo tra le pagine indicizzabili.
+- Una pagina **non è indicizzabile** se è bloccata da robots.txt, non risponde, risponde con uno status diverso da 200, ha `noindex` (meta o X-Robots-Tag) o ha un canonical verso un'altra URL.
+- Una pagina **orfana** è presente in sitemap ma non si raggiunge seguendo i link interni dalla URL di partenza.
+- La **profondità di click** è il numero minimo di clic dalla URL di partenza, calcolato sull'intero grafo dei link a fine scansione.
+- Le soglie di lunghezza si impostano con `TITLE_MAX_LENGTH` (60) e `DESCRIPTION_MAX_LENGTH` (155).
+
+## Avvio con Docker
+
+```bash
+cp .env.example .env        # imposta ADMIN_PASSWORD e SECRET_KEY
+docker compose up -d --build
+```
+
+L'app è su `http://localhost:8000`. Entra con `ADMIN_USERNAME`/`ADMIN_PASSWORD`, poi crea gli altri utenti dalla pagina **Utenti**. I dati (database SQLite ed export) restano nel volume `crawler-data`.
+
+In produzione mettila dietro un reverse proxy HTTPS e imposta `SECURE_COOKIES=true`. Imposta sempre `SECRET_KEY`: senza, a ogni riavvio si perdono le sessioni.
+
+### Variabili d'ambiente
+
+| Variabile | Default | Descrizione |
+|---|---|---|
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | `admin` / – | Admin creato al primo avvio |
+| `SECRET_KEY` | casuale | Firma dei cookie di sessione |
+| `SECURE_COOKIES` | `false` | Cookie solo su HTTPS |
+| `MAX_PAGES_LIMIT` | `50000` | Limite massimo di pagine per scansione |
+| `MAX_CONCURRENT_CRAWLS` | `2` | Scansioni contemporanee (le altre restano in coda) |
+| `ALLOW_PRIVATE_NETWORKS` | `false` | Consente di scansionare IP privati o locali (staging interni) |
+| `DEFAULT_USER_AGENT` | AgencySEOCrawler | User agent proposto nel modulo |
+| `TITLE_MAX_LENGTH` / `DESCRIPTION_MAX_LENGTH` | `60` / `155` | Soglie dei fogli «troppo lunghi» |
+| `CHROMIUM_EXECUTABLE` | – | Percorso di un Chromium alternativo (sviluppo) |
+| `DATA_DIR` | `./data` | Database ed export |
+
+## Sviluppo
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+playwright install chromium          # solo per il rendering JS
+ADMIN_PASSWORD=password-lunga ALLOW_PRIVATE_NETWORKS=true uvicorn app.main:app --reload
+python -m pytest
+```
+
+I test avviano un piccolo sito finto in locale (`tests/site.py`) con redirect, loop, 404, 500, noindex, canonical, pagine orfane, sitemap gzip e robots.txt.
+
+## Architettura
+
+```
+app/
+  main.py            FastAPI: pagine, API di avanzamento, download
+  manager.py         scansioni in background (coda, stop, salvataggio a blocchi)
+  crawler/engine.py  crawler asincrono (httpx), coda BFS, robots, analisi del grafo dei link
+  crawler/parser.py  estrazione dei dati SEO (lxml)
+  crawler/discovery.py robots.txt (Protego) e sitemap
+  crawler/renderer.py  rendering JS con Playwright
+  reports.py         definizione dei problemi e riepilogo (query SQL)
+  excel.py           export in streaming con openpyxl (write-only)
+  compare.py         confronto tra due scansioni
+  auth.py            utenti, password scrypt, sessione, CSRF
+```
+
+- Le scansioni girano come task asyncio nel processo web: avvia **un solo worker** uvicorn (come nel Dockerfile).
+- Le pagine vengono salvate nel database a blocchi durante la scansione. A fine scansione si calcolano inlink, profondità, orfane e catene di redirect sul grafo tenuto in memoria in forma compatta.
+- Se il server si riavvia durante una scansione, questa viene segnata come «Interrotta».
+- Per sicurezza le richieste verso IP privati o locali sono bloccate (protezione SSRF), salvo `ALLOW_PRIVATE_NETWORKS=true`.

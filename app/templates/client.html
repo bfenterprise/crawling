@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }} · SEO Crawler{% endblock %}
+{% block content %}
+<section class="card">
+  <p><a href="/">← Scansioni</a></p>
+  <h1>{{ client.name }}</h1>
+  <p class="muted">Seleziona due scansioni terminate e premi «Confronta».</p>
+  <form id="compare-form" method="get" action="/compare">
+    <input type="hidden" name="a"><input type="hidden" name="b">
+    {% with show_client=False, compare=True %}{% include "_crawl_table.html" %}{% endwith %}
+    <button class="primary" id="compare-btn" disabled>Confronta</button>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script>initCompareForm();</script>{% endblock %}

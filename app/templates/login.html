@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Accedi · SEO Crawler{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Accedi</h1>
+  {% if error %}<p class="alert">{{ error }}</p>{% endif %}
+  {% if no_users %}
+  <p class="alert">Nessun utente configurato. Imposta le variabili d'ambiente <code>ADMIN_USERNAME</code> e <code>ADMIN_PASSWORD</code> e riavvia il server.</p>
+  {% endif %}
+  <form method="post" action="/login" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    <label>Utente <input name="username" autocomplete="username" required autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary">Entra</button>
+  </form>
+</section>
+{% endblock %}

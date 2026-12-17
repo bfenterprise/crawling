@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="grid">
+<section class="card">
+  <h1>Nuova scansione</h1>
+  {% for e in errors or [] %}<p class="alert">{{ e }}</p>{% endfor %}
+  <form method="post" action="/crawls" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    <label>URL del sito <input name="url" placeholder="https://www.esempio.it/" required></label>
+    <div class="row">
+      <label>Cliente
+        <select name="client_id">
+          <option value="">— scegli —</option>
+          {% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>oppure nuovo cliente <input name="new_client" placeholder="Nome cliente"></label>
+    </div>
+    <details>
+      <summary>Impostazioni avanzate</summary>
+      <div class="row">
+        <label>Limite pagine <input type="number" name="max_pages" value="10000" min="1" max="{{ settings.max_pages_limit }}"></label>
+        <label>Profondità massima <input type="number" name="max_depth" value="20" min="0" max="1000"></label>
+      </div>
+      <div class="row">
+        <label>Richieste parallele <input type="number" name="concurrency" value="5" min="1" max="50"></label>
+        <label>Max richieste/secondo (0 = nessun limite) <input type="number" name="rate_limit" value="0" min="0" max="100" step="0.1"></label>
+      </div>
+      <label>User agent <input name="user_agent" value="{{ settings.default_user_agent }}"></label>
+      <div class="checks">
+        <label><input type="checkbox" name="respect_robots" checked> Rispetta robots.txt</label>
+        <label><input type="checkbox" name="use_sitemaps" checked> Usa le sitemap XML</label>
+        <label><input type="checkbox" name="render_js"> Rendering JavaScript (browser headless, più lento)</label>
+        <label><input type="checkbox" name="include_subdomains"> Includi sottodomini</label>
+      </div>
+    </details>
+    <button class="primary">Avvia scansione</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Clienti</h2>
+  <ul class="clients">
+    {% for c in clients %}<li><a href="/clients/{{ c.id }}">{{ c.name }}</a> <span class="muted">{{ c.crawls|length }} scansioni</span></li>
+    {% else %}<li class="muted">Nessun cliente.</li>{% endfor %}
+  </ul>
+  <form method="post" action="/clients" class="row compact">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    <input name="name" placeholder="Nuovo cliente" required>
+    <button>Aggiungi</button>
+  </form>
+</section>
+</div>
+<section class="card">
+  <h2>Ultime scansioni</h2>
+  {% with show_client=True, compare=False %}{% include "_crawl_table.html" %}{% endwith %}
+</section>
+{% endblock %}

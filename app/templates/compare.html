@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Confronto · SEO Crawler{% endblock %}
+{% block content %}
+<section class="card">
+  <p><a href="/clients/{{ r.a.client_id }}">← {{ r.a.client.name }}</a></p>
+  <div class="head">
+    <div>
+      <h1>Confronto scansioni</h1>
+      <p><b>A</b> <a href="/crawls/{{ r.a.id }}">#{{ r.a.id }}</a> {{ r.a.start_url }} · {{ r.a.started_at|dt }}</p>
+      <p><b>B</b> <a href="/crawls/{{ r.b.id }}">#{{ r.b.id }}</a> {{ r.b.start_url }} · {{ r.b.started_at|dt }}</p>
+    </div>
+    <div class="actions"><a class="button primary" href="/compare/download?a={{ r.a.id }}&b={{ r.b.id }}">Scarica Excel</a></div>
+  </div>
+  <table class="data narrow-table">
+    <thead><tr><th>Metrica</th><th>A</th><th>B</th><th>Differenza</th></tr></thead>
+    <tbody>
+    {% for label, va, vb, diff in r.metrics %}
+      <tr><td>{{ label }}</td><td>{{ va }}</td><td>{{ vb }}</td><td class="{{ 'pos' if diff > 0 else 'neg' if diff < 0 else '' }}">{{ '%+d'|format(diff) }}</td></tr>
+    {% endfor %}
+      <tr><td>URL nuove</td><td></td><td>{{ r.added|length }}</td><td></td></tr>
+      <tr><td>URL rimosse</td><td>{{ r.removed|length }}</td><td></td><td></td></tr>
+    {% for label, n in r.change_counts.items() %}
+      <tr><td>Modifiche: {{ label }}</td><td></td><td>{{ n }}</td><td></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="card">
+  <h2>Modifiche ({{ r.changes|length }})</h2>
+  {% if r.changes|length > preview %}<p class="muted">Mostrate le prime {{ preview }}: l'elenco completo è nel file Excel.</p>{% endif %}
+  <table class="data small">
+    <thead><tr><th>URL</th><th>Campo</th><th>Prima (A)</th><th>Dopo (B)</th></tr></thead>
+    <tbody>
+    {% for url, field, va, vb in r.changes[:preview] %}
+      <tr><td class="url">{{ url }}</td><td>{{ field }}</td><td>{{ va if va is not none else '–' }}</td><td>{{ vb if vb is not none else '–' }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Nessuna modifica.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<div class="grid">
+<section class="card">
+  <h2>URL nuove ({{ r.added|length }})</h2>
+  <table class="data small"><tbody>
+  {% for url, st, idx, title in r.added[:preview] %}<tr><td>{{ st or '–' }}</td><td class="url">{{ url }}</td></tr>{% else %}<tr><td class="muted">Nessuna.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+<section class="card">
+  <h2>URL rimosse ({{ r.removed|length }})</h2>
+  <table class="data small"><tbody>
+  {% for url, st, idx, title in r.removed[:preview] %}<tr><td>{{ st or '–' }}</td><td class="url">{{ url }}</td></tr>{% else %}<tr><td class="muted">Nessuna.</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Account · SEO Crawler{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Cambia la tua password</h1>
+  {% if error %}<p class="alert">{{ error }}</p>{% endif %}
+  {% if saved %}<p class="muted">Password aggiornata.</p>{% endif %}
+  <form method="post" action="/account/password" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    <label>Password attuale <input name="current" type="password" autocomplete="current-password" required></label>
+    <label>Nuova password (min 10 caratteri) <input name="new" type="password" minlength="10" autocomplete="new-password" required></label>
+    <button class="primary">Aggiorna</button>
+  </form>
+</section>
+{% endblock %}

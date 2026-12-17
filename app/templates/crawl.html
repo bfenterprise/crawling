@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Scansione #{{ crawl.id }} · SEO Crawler{% endblock %}
+{% block content %}
+<section class="card">
+  <p><a href="/clients/{{ crawl.client_id }}">← {{ crawl.client.name }}</a></p>
+  <div class="head">
+    <div>
+      <h1>Scansione #{{ crawl.id }}</h1>
+      <p class="url">{{ crawl.start_url }}</p>
+      <p class="muted">Avviata da {{ crawl.created_by or '–' }} il {{ (crawl.started_at or crawl.created_at)|dt }} UTC</p>
+    </div>
+    <div class="actions">
+      <span id="status" class="badge {{ crawl.status }}">{{ STATUS_LABELS.get(crawl.status, crawl.status) }}</span>
+      <button id="stop-btn" class="danger" {% if not crawl.is_active %}hidden{% endif %}>Ferma</button>
+      <a id="download-btn" class="button primary" href="/crawls/{{ crawl.id }}/download" {% if crawl.status not in ('completed','stopped') %}hidden{% endif %}>Scarica Excel</a>
+    </div>
+  </div>
+  {% if crawl.error %}<p class="alert">{{ crawl.error }}</p>{% endif %}
+  <div id="live" {% if not crawl.is_active %}hidden{% endif %}>
+    <div class="stats">
+      <div><b id="p-crawled">0</b><span>scansionate</span></div>
+      <div><b id="p-queued">0</b><span>in coda</span></div>
+      <div><b id="p-discovered">0</b><span>scoperte</span></div>
+      <div><b id="p-errors">0</b><span>errori</span></div>
+      <div><b id="p-rate">0</b><span>pagine/s</span></div>
+      <div><b id="p-elapsed">0s</b><span>tempo</span></div>
+    </div>
+    <p><b>Fase:</b> <span id="p-phase">–</span> <span id="p-message" class="muted"></span></p>
+    <div class="bar"><div id="p-bar"></div></div>
+    <h3>Ultime URL</h3>
+    <table class="data small"><thead><tr><th>Status</th><th>ms</th><th>URL</th></tr></thead><tbody id="p-recent"></tbody></table>
+  </div>
+  <div id="summary"></div>
+  <details class="muted"><summary>Impostazioni</summary><pre>{{ crawl.options|tojson(indent=2) }}</pre></details>
+  {% if not crawl.is_active %}
+  <form method="post" action="/crawls/{{ crawl.id }}/delete" onsubmit="return confirm('Eliminare definitivamente questa scansione?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+    <button class="link danger-text">Elimina scansione</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.ISSUES = [{% for i in ISSUES %}{key: {{ i.key|tojson }}, label: {{ i.label|tojson }}, sheet: {{ i.sheet|tojson }}}{% if not loop.last %},{% endif %}{% endfor %}];
+  window.OVERVIEW = [{% for k, l in OVERVIEW_LABELS %}[{{ k|tojson }}, {{ l|tojson }}]{% if not loop.last %},{% endif %}{% endfor %}];
+  initCrawlPage({{ crawl.id }}, {{ crawl.options.get('max_pages', 0) }});
+</script>
+{% endblock %}

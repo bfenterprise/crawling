@@ -1,0 +1,14 @@
+services:
+  crawler:
+    build: .
+    image: seo-crawler:latest
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file: .env
+    volumes:
+      - crawler-data:/data
+    shm_size: "1gb"  # Chromium headless ha bisogno di memoria condivisa
+
+volumes:
+  crawler-data:
