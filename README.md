@@ -28,6 +28,18 @@ Regole usate:
 - La **profondità di click** è il numero minimo di clic dalla URL di partenza, calcolato sull'intero grafo dei link a fine scansione.
 - Le soglie di lunghezza si impostano con `TITLE_MAX_LENGTH` (60) e `DESCRIPTION_MAX_LENGTH` (155).
 
+## App per Windows (doppio clic)
+
+L'eseguibile `SEO-Crawler.exe` viene costruito automaticamente da GitHub Actions (workflow «App Windows»). Lo trovi nella sezione **Artifacts** dell'ultima esecuzione riuscita.
+
+- Doppio clic su `SEO-Crawler.exe`: si apre una finestra nera (il server) e il browser su `http://127.0.0.1:8765`. Per chiudere l'app chiudi quella finestra.
+- Non serve il login: l'app è accessibile solo da quel computer.
+- I dati restano in `%LOCALAPPDATA%\SEOCrawler`.
+- Il rendering JavaScript usa Microsoft Edge, già presente su Windows (oppure Google Chrome).
+- L'eseguibile non è firmato: al primo avvio Windows SmartScreen può mostrare «Windows ha protetto il PC». Scegli **Ulteriori informazioni** e poi **Esegui comunque**.
+
+Build in locale su Windows: `pip install -r requirements.txt pyinstaller` e poi `pyinstaller desktop/seo-crawler.spec`.
+
 ## Avvio con Docker
 
 ```bash
