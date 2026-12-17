@@ -1,0 +1,19 @@
+# Produzione su un server con Plesk: Plesk gestisce dominio, HTTPS e proxy.
+# Il container ascolta solo in locale su 127.0.0.1:8000.
+# Uso: docker compose -f docker-compose.plesk.yml up -d --build
+services:
+  crawler:
+    build: .
+    image: seo-crawler:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SECURE_COOKIES: "true"
+    volumes:
+      - crawler-data:/data
+    shm_size: "1gb"
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  crawler-data:

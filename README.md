@@ -55,6 +55,32 @@ Lo script installa Docker se manca e scarica il codice in `/opt/seo-crawler`. Po
 - Log: `cd /opt/seo-crawler && docker compose -f docker-compose.prod.yml logs -f crawler`
 - Backup dei dati: il volume Docker `seo-crawler_crawler-data` (database ed export).
 
+## Pubblicazione su un server con Plesk
+
+Plesk occupa già le porte 80 e 443, quindi qui non si usa Caddy: Plesk gestisce dominio e certificato e inoltra le richieste al container.
+
+1. In Plesk, **Estensioni** → installa **Docker**.
+2. **Siti web e domini** → **Aggiungi dominio** → **Blank website** con il sottodominio (es. `crawler.agenzia.it`). Nel dominio, **SSL/TLS** → certificato gratuito **Let's Encrypt**, con il redirect da HTTP a HTTPS attivo.
+3. Via SSH come root:
+   ```bash
+   git clone -b claude/project-thread-4odg2y https://github.com/bfenterprise/crawling.git /opt/seo-crawler
+   cd /opt/seo-crawler && cp .env.example .env && nano .env   # ADMIN_PASSWORD, SECRET_KEY
+   docker compose -f docker-compose.plesk.yml up -d --build
+   ```
+4. Nel dominio, **Docker Proxy Rules** → **Add rule**: URL `/`, container `seo-crawler`, porta `8000`.
+   Se la voce non compare, vai in **Apache & nginx Settings** → **Additional nginx directives** e incolla:
+   ```nginx
+   location ~ ^/.* {
+       proxy_pass http://127.0.0.1:8000;
+       proxy_set_header Host $host;
+       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header X-Forwarded-Proto $scheme;
+       proxy_read_timeout 300s;
+   }
+   ```
+
+Aggiornamento: `cd /opt/seo-crawler && git pull && docker compose -f docker-compose.plesk.yml up -d --build`.
+
 ### Variabili d'ambiente
 
 | Variabile | Default | Descrizione |
