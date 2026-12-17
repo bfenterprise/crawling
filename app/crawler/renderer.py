@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import sys
 
 from ..config import settings
 
@@ -24,10 +25,28 @@ class JsRenderer:
         from playwright.async_api import async_playwright
 
         self._pw = await async_playwright().start()
-        launch_kwargs = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+        base = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+        attempts: list[dict] = []
         if settings.chromium_executable:
-            launch_kwargs["executable_path"] = settings.chromium_executable
-        self._browser = await self._pw.chromium.launch(**launch_kwargs)
+            attempts.append({"executable_path": settings.chromium_executable})
+        if settings.browser_channel:
+            attempts.append({"channel": settings.browser_channel})
+        attempts.append({})  # Chromium installato con "playwright install"
+        if sys.platform == "win32":
+            attempts += [{"channel": "msedge"}, {"channel": "chrome"}]
+        errors = []
+        for extra in attempts:
+            try:
+                self._browser = await self._pw.chromium.launch(**base, **extra)
+                break
+            except Exception as exc:  # proviamo il browser successivo
+                errors.append(f"{extra or 'chromium'}: {str(exc).splitlines()[0]}")
+        if self._browser is None:
+            await self._pw.stop()
+            raise RuntimeError(
+                "Nessun browser disponibile per il rendering JS. Installa Microsoft Edge o Google Chrome. "
+                + " | ".join(errors)
+            )
         self._context = await self._browser.new_context(user_agent=self.user_agent, java_script_enabled=True)
 
         async def _route(route):

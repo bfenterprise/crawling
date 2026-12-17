@@ -13,12 +13,14 @@
     {% if user %}
     <nav>
       <a href="/">Scansioni</a>
+      {% if not settings.desktop_mode %}
       {% if user.is_admin %}<a href="/users">Utenti</a>{% endif %}
       <a href="/account">Account</a>
       <form method="post" action="/logout" class="inline">
         <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
         <button class="link">Esci ({{ user.username }})</button>
       </form>
+      {% endif %}
     </nav>
     {% endif %}
   </header>

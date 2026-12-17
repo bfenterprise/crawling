@@ -87,6 +87,8 @@ def render(request: Request, name: str, user: User | None = None, status_code: i
 # ---------------------------------------------------------------- login
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request, db: DB):
+    if settings.desktop_mode:
+        return RedirectResponse("/", status_code=303)
     no_users = db.execute(select(func.count()).select_from(User)).scalar_one() == 0
     return render(request, "login.html", no_users=no_users)
 

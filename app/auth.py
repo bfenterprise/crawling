@@ -55,7 +55,23 @@ class LoginRequired(Exception):
     pass
 
 
+DESKTOP_USERNAME = "locale"
+
+
+def _desktop_user(db: Session) -> User:
+    user = db.query(User).filter(User.username == DESKTOP_USERNAME).first()
+    if user is None:
+        user = User(username=DESKTOP_USERNAME, password_hash=hash_password(secrets.token_urlsafe(32)), is_admin=True)
+        db.add(user)
+        db.commit()
+    return user
+
+
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
+    if settings.desktop_mode:
+        user = _desktop_user(db)
+        request.session["uid"] = user.id
+        return user
     uid = request.session.get("uid")
     user = db.get(User, uid) if uid else None
     if user is None:

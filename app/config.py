@@ -32,6 +32,11 @@ class Settings:
             "Mozilla/5.0 (compatible; AgencySEOCrawler/1.0; +https://example.com/bot)",
         )
         self.chromium_executable = os.getenv("CHROMIUM_EXECUTABLE") or None
+        # Canale del browser per il rendering JS: "msedge" o "chrome" usano il browser
+        # già installato sul computer (app desktop per Windows).
+        self.browser_channel = os.getenv("BROWSER_CHANNEL") or None
+        # App desktop: un solo utente locale, nessun login.
+        self.desktop_mode = _bool("DESKTOP_MODE", False)
         self.title_max_length = int(os.getenv("TITLE_MAX_LENGTH", "60"))
         self.description_max_length = int(os.getenv("DESCRIPTION_MAX_LENGTH", "155"))
 

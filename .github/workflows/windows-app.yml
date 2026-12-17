@@ -1,0 +1,29 @@
+name: App Windows
+
+on:
+  push:
+    branches: [claude/project-thread-4odg2y]
+    paths: ["app/**", "desktop/**", "requirements.txt", ".github/workflows/windows-app.yml"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dipendenze
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Build eseguibile
+        run: pyinstaller --noconfirm --clean desktop/seo-crawler.spec
+      - name: Prova automatica (avvio, scansione con Edge, Excel)
+        run: python desktop/smoke_test.py dist/SEO-Crawler.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SEO-Crawler-Windows
+          path: dist/SEO-Crawler.exe
+          retention-days: 30
