@@ -9,10 +9,11 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/">SEO Crawler</a>
+    <a class="brand" href="/"><span class="name"><b>BF</b>ENTERPRISE</span><span class="tag">SEO<i>.</i> Crawler<i>.</i></span></a>
     {% if user %}
     <nav>
       <a href="/">Scansioni</a>
+      <a class="button primary" href="/#nuova">Nuova scansione</a>
       {% if not settings.desktop_mode %}
       {% if user.is_admin %}<a href="/users">Utenti</a>{% endif %}
       <a href="/account">Account</a>

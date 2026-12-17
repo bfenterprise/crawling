@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
+<div class="section"><p class="eyebrow">Crawler SEO dell'agenzia</p><h1 class="display">Ogni pagina.<br>Ogni dato.</h1></div>
 <div class="grid">
-<section class="card">
-  <h1>Nuova scansione</h1>
+<section class="card" id="nuova">
+  <p class="eyebrow">Nuova scansione</p><h2>Che sito analizziamo?</h2>
   {% for e in errors or [] %}<p class="alert">{{ e }}</p>{% endfor %}
   <form method="post" action="/crawls" class="stack">
     <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
@@ -38,7 +39,7 @@
   </form>
 </section>
 <section class="card">
-  <h2>Clienti</h2>
+  <p class="eyebrow">Clienti</p>
   <ul class="clients">
     {% for c in clients %}<li><a href="/clients/{{ c.id }}">{{ c.name }}</a> <span class="muted">{{ c.crawls|length }} scansioni</span></li>
     {% else %}<li class="muted">Nessun cliente.</li>{% endfor %}
@@ -51,7 +52,7 @@
 </section>
 </div>
 <section class="card">
-  <h2>Ultime scansioni</h2>
+  <p class="eyebrow">Storico</p><h2>Ultime scansioni</h2>
   {% with show_client=True, compare=False %}{% include "_crawl_table.html" %}{% endwith %}
 </section>
 {% endblock %}

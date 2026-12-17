@@ -2,10 +2,10 @@
 {% block title %}Confronto · SEO Crawler{% endblock %}
 {% block content %}
 <section class="card">
-  <p><a href="/clients/{{ r.a.client_id }}">← {{ r.a.client.name }}</a></p>
+  <a class="back" href="/clients/{{ r.a.client_id }}">← {{ r.a.client.name }}</a>
   <div class="head">
     <div>
-      <h1>Confronto scansioni</h1>
+      <p class="eyebrow">Confronto</p><h1>Cosa è cambiato</h1>
       <p><b>A</b> <a href="/crawls/{{ r.a.id }}">#{{ r.a.id }}</a> {{ r.a.start_url }} · {{ r.a.started_at|dt }}</p>
       <p><b>B</b> <a href="/crawls/{{ r.b.id }}">#{{ r.b.id }}</a> {{ r.b.start_url }} · {{ r.b.started_at|dt }}</p>
     </div>

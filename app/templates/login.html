@@ -2,7 +2,7 @@
 {% block title %}Accedi · SEO Crawler{% endblock %}
 {% block content %}
 <section class="card narrow">
-  <h1>Accedi</h1>
+  <p class="eyebrow">Area riservata</p><h1>Accedi</h1>
   {% if error %}<p class="alert">{{ error }}</p>{% endif %}
   {% if no_users %}
   <p class="alert">Nessun utente configurato. Imposta le variabili d'ambiente <code>ADMIN_USERNAME</code> e <code>ADMIN_PASSWORD</code> e riavvia il server.</p>

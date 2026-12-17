@@ -6,16 +6,16 @@ function renderSummary(summary) {
   const box = document.getElementById('summary');
   if (!summary || !summary.overview) { box.innerHTML = ''; return; }
   const ov = summary.overview;
-  let html = '<h2>Panoramica</h2><div class="stats">';
+  let html = '<div class="card"><p class="eyebrow">Panoramica</p><h2>I numeri della scansione</h2><div class="stats">';
   for (const [k, label] of window.OVERVIEW.slice(0, 12)) {
     html += `<div><b>${esc(ov[k] ?? '–')}</b><span>${esc(label)}</span></div>`;
   }
-  html += '</div><h2>Problemi</h2><div class="issues">';
+  html += '</div></div><div class="card"><p class="eyebrow">Problemi</p><h2>Cosa sistemare</h2><div class="issues">';
   for (const issue of window.ISSUES) {
     const n = summary.issues[issue.key] ?? 0;
     html += `<div class="${n ? 'nonzero' : 'zero'}"><b>${n}</b>${esc(issue.label)}</div>`;
   }
-  html += '</div><p class="muted">Il dettaglio di ogni problema è in un foglio dedicato del file Excel.</p>';
+  html += '</div><p class="muted">Il dettaglio di ogni problema è in un foglio dedicato del file Excel.</p></div>';
   box.innerHTML = html;
 }
 
@@ -34,6 +34,7 @@ function initCrawlPage(id, maxPages) {
     const p = data.progress;
     if (p && data.active) {
       document.getElementById('live').hidden = false;
+      document.getElementById('recent-card').hidden = false;
       for (const k of ['crawled', 'queued', 'discovered', 'errors', 'rate']) document.getElementById('p-' + k).textContent = p[k];
       document.getElementById('p-elapsed').textContent = fmtTime(p.elapsed);
       document.getElementById('p-phase').textContent = p.phase;
@@ -45,6 +46,7 @@ function initCrawlPage(id, maxPages) {
     }
     if (data.active) { setTimeout(tick, 1000); return; }
     document.getElementById('live').hidden = true;
+    document.getElementById('recent-card').hidden = true;
     stopBtn.hidden = true;
     if (data.status === 'completed' || data.status === 'stopped') document.getElementById('download-btn').hidden = false;
     renderSummary(data.summary);
