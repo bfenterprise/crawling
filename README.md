@@ -39,6 +39,22 @@ L'app è su `http://localhost:8000`. Entra con `ADMIN_USERNAME`/`ADMIN_PASSWORD`
 
 In produzione mettila dietro un reverse proxy HTTPS e imposta `SECURE_COOKIES=true`. Imposta sempre `SECRET_KEY`: senza, a ogni riavvio si perdono le sessioni.
 
+## Pubblicazione su un VPS (URL con HTTPS)
+
+Servono un server Linux (Ubuntu 22.04/24.04 o Debian 12) con almeno 2 GB di RAM e un (sotto)dominio, ad esempio `crawler.agenzia.it`, con un record DNS di tipo A che punta all'IP del server. Le porte 80 e 443 devono essere aperte.
+
+Dal server, come root:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/bfenterprise/crawling/claude/project-thread-4odg2y/deploy/install.sh | bash
+```
+
+Lo script installa Docker se manca e scarica il codice in `/opt/seo-crawler`. Poi chiede il dominio, l'utente e la password dell'admin, genera `SECRET_KEY` e avvia l'app con Caddy, che ottiene da solo il certificato HTTPS. Dopo circa un minuto l'app è su `https://<dominio>`.
+
+- Aggiornare all'ultima versione: `/opt/seo-crawler/deploy/update.sh`
+- Log: `cd /opt/seo-crawler && docker compose -f docker-compose.prod.yml logs -f crawler`
+- Backup dei dati: il volume Docker `seo-crawler_crawler-data` (database ed export).
+
 ### Variabili d'ambiente
 
 | Variabile | Default | Descrizione |

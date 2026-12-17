@@ -1,0 +1,36 @@
+# Produzione su VPS: app + Caddy (HTTPS automatico con Let's Encrypt).
+# Uso: docker compose -f docker-compose.prod.yml up -d --build
+services:
+  crawler:
+    build: .
+    image: seo-crawler:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SECURE_COOKIES: "true"
+    volumes:
+      - crawler-data:/data
+    shm_size: "1gb"
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - crawler
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Imposta DOMAIN nel file .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  crawler-data:
+  caddy-data:
+  caddy-config:
